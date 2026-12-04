@@ -21,9 +21,13 @@
 html,body{height:100%}
 body{
   font-family:'Nunito',system-ui,sans-serif;color:var(--texto);font-size:18px;
-  background:var(--madera);
-  background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 3px,transparent 3px 22px),
-                   repeating-linear-gradient(88deg,rgba(74,58,46,.06) 0 2px,transparent 2px 37px);
+  background-color:var(--madera);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(60,38,22,.28) 0 2px,rgba(255,240,220,.10) 2px 3px,transparent 3px 120px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='2400'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.22 0.006' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .12  1.6 0 0 0 -0.62'/></filter><rect width='100%25' height='100%25' filter='url(%23w)'/></svg>"),
+    linear-gradient(90deg,rgba(255,235,210,.10),rgba(90,60,35,.10) 50%,rgba(255,235,210,.08));
+  background-size:auto,600px 2400px,auto;
+  background-attachment:fixed;
   display:flex;justify-content:center;
 }
 .app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;position:relative}
@@ -56,7 +60,9 @@ h2{font-family:'Baloo 2',cursive;font-size:26px;line-height:1.1;margin-bottom:12
 .btn-mas{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:none;background:var(--papel);
   color:var(--salvia-osc);font-size:28px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .usado .monto{font-family:'Baloo 2';font-size:24px;line-height:1.1}
+.usado{border:none;text-align:left;cursor:pointer;font-family:inherit;color:var(--texto)}
 .usado .etq{color:var(--texto-suave)}
+.usado .toca{font-size:12px;font-weight:700;color:var(--margen);margin-top:4px}
 
 .hoja{background:var(--papel);border-radius:6px 18px 18px 6px;box-shadow:var(--sombra);position:relative;overflow:hidden;
   background-image:linear-gradient(90deg,transparent 46px,var(--margen) 46px,var(--margen) 48px,transparent 48px),
@@ -64,7 +70,7 @@ h2{font-family:'Baloo 2',cursive;font-size:26px;line-height:1.1;margin-bottom:12
   padding:0 0 12px}
 .hoja::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:14px;
   background:radial-gradient(circle at 7px 26px,var(--madera-osc) 5px,transparent 6px) 0 0/14px 52px repeat-y;opacity:.55}
-.fila-add{display:flex;gap:8px;align-items:center;padding:10px 12px 10px 58px;border-bottom:2px solid var(--margen);background:rgba(242,184,168,.25)}
+.fila-add{display:flex;gap:8px;align-items:center;padding:10px 12px 10px 58px;border-bottom:1px solid #DCC9AE;background:linear-gradient(180deg,#EFE5D3,#F6EEDF);box-shadow:inset 0 3px 8px rgba(74,58,46,.12)}
 .fila-add input{font-family:'Nunito';font-size:17px;color:var(--texto);border:none;border-bottom:2px dashed var(--rosa-osc);background:transparent;padding:6px 2px;outline:none;min-width:0}
 .fila-add input:focus{border-bottom-color:var(--margen)}
 .fila-add #nombre{flex:1.4}
@@ -101,6 +107,10 @@ h2{font-family:'Baloo 2',cursive;font-size:26px;line-height:1.1;margin-bottom:12
 .tip{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
 .globo{background:var(--papel);border-radius:22px;padding:22px;box-shadow:var(--sombra);font-size:21px;line-height:1.4;position:relative;font-weight:600}
 .globo::after{content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-top-color:var(--papel);border-bottom:0}
+.otro-tip{display:block;margin:12px auto 0;border:none;background:none;color:var(--margen);font-family:'Nunito';font-weight:800;font-size:17px;cursor:pointer}
+.ahorro-inicio{font-size:19px;color:var(--papel);text-shadow:0 1px 3px rgba(40,25,15,.6)}
+.ahorro-inicio b{font-family:'Baloo 2';font-size:26px;color:#fff}
+.tip{margin-top:8px}
 .btn-sec{border:none;background:var(--margen);color:#fff;font-family:'Baloo 2';font-size:21px;padding:12px 28px;border-radius:999px;cursor:pointer;box-shadow:var(--sombra)}
 
 /* Navegación */
@@ -127,35 +137,27 @@ nav button.on{color:var(--margen);background:rgba(217,137,106,.12)}
 .modal .acciones button{flex:1;border:none;border-radius:999px;padding:12px;font-family:'Nunito';font-weight:800;font-size:17px;cursor:pointer}
 .cancelar{background:var(--renglon);color:var(--texto)}
 .guardar{background:var(--salvia-osc);color:#fff}
-.demo-tag{text-align:center;font-size:13px;color:var(--papel);opacity:.9;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="fecha" id="fecha"></div>
-    <div class="demo-tag">Libreta de Compras · demo</div>
   </header>
 
   <main>
     <!-- INICIO -->
     <section class="pantalla activa" id="inicio">
-      <div class="saludo">
-        <div id="chanchoSaludo"></div>
-        <p>¡Hola! Anota lo que compras y guarda tu vuelto. Llevas <b id="saludoAhorro"></b> en tu alcancía.</p>
-      </div>
       <button class="boton-grande" data-ir="libreta">
         <span class="icono" style="background:var(--rosa)">🛒</span>
         <span>Ir de compras<small>Anota lo que compraste</small></span>
       </button>
-      <button class="boton-grande" data-ir="tips">
-        <span class="icono" style="background:var(--salvia)">💡</span>
-        <span>Tips de compras<small>Consejos del chanchito</small></span>
-      </button>
-      <button class="boton-grande" data-ir="resumen">
-        <span class="icono" style="background:#F3D9B1">📊</span>
-        <span>Mi resumen<small>Cuánto gasté y cuánto ahorré</small></span>
-      </button>
+      <div class="tip">
+        <div class="globo"><span id="textoTip"></span>
+          <button class="otro-tip" id="otroTip">Otro consejo ›</button></div>
+        <div id="chanchoTip"></div>
+        <p class="ahorro-inicio">Llevas <b id="saludoAhorro"></b> en tu alcancía</p>
+      </div>
     </section>
 
     <!-- LIBRETA -->
@@ -166,10 +168,11 @@ nav button.on{color:var(--margen);background:rgba(217,137,106,.12)}
           <div class="monto" id="montoAhorro"></div>
           <button class="btn-mas" id="abrirAlcancia" aria-label="Agregar a la alcancía">+</button>
         </div>
-        <div class="tarjeta usado">
-          <div class="etq">Usado este mes</div>
+        <button class="tarjeta usado" id="cambiarUsado" aria-label="Cambiar periodo">
+          <div class="etq" id="etqUsado">Usado hoy</div>
           <div class="monto" id="montoUsado"></div>
-        </div>
+          <div class="toca">Toca para cambiar ⇄</div>
+        </button>
       </div>
       <div class="hoja">
         <form class="fila-add" id="formCompra" autocomplete="off">
@@ -200,15 +203,6 @@ nav button.on{color:var(--margen);background:rgba(217,137,106,.12)}
       <button class="link" id="reiniciar">Reiniciar datos de ejemplo</button>
     </section>
 
-    <!-- TIPS -->
-    <section class="pantalla" id="tips">
-      <h2>Tips de compras</h2>
-      <div class="tip">
-        <div class="globo" id="textoTip"></div>
-        <div id="chanchoTip"></div>
-        <button class="btn-sec" id="otroTip">Otro consejo</button>
-      </div>
-    </section>
   </main>
 
   <nav>
@@ -290,6 +284,13 @@ function chancho(tam, gordura){
 }
 
 const totalAhorro = () => datos.ahorros.reduce((s,a)=>s+a.monto,0);
+const PERIODOS=[{k:'hoy',t:'Usado hoy'},{k:'semana',t:'Usado esta semana'},{k:'mes',t:'Usado este mes'}];
+let periodo=0;
+function usadoPeriodo(){const h=new Date();const k=PERIODOS[periodo].k;let desde;
+  if(k==='hoy'){desde=new Date(h.getFullYear(),h.getMonth(),h.getDate());}
+  else if(k==='semana'){desde=new Date(h.getFullYear(),h.getMonth(),h.getDate()-((h.getDay()+6)%7));}
+  else{desde=new Date(h.getFullYear(),h.getMonth(),1);}
+  return datos.compras.filter(c=>new Date(c.fecha)>=desde).reduce((s,c)=>s+c.monto,0);}
 function usadoMes(){const h=new Date();return datos.compras.filter(c=>{const d=new Date(c.fecha);return d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear();}).reduce((s,c)=>s+c.monto,0);}
 const gordura = () => Math.min(totalAhorro()/20000,1);
 
@@ -302,7 +303,7 @@ function etiquetaDia(key){
 
 function pintarLibreta(){
   $('#montoAhorro').textContent=pesos(totalAhorro());
-  $('#montoUsado').textContent=pesos(usadoMes());
+  $('#etqUsado').textContent=PERIODOS[periodo].t;$('#montoUsado').textContent=pesos(usadoPeriodo());
   const orden=[...datos.compras].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
   if(!orden.length){$('#lista').innerHTML='<div class="vacio">Tu libreta está vacía. Escribe arriba lo que compraste y toca <b>+</b>.</div>';return;}
   const grupos={};orden.forEach(c=>{(grupos[diaKey(c.fecha)]=grupos[diaKey(c.fecha)]||[]).push(c);});
@@ -345,17 +346,16 @@ const TIPS=[
   'No vayas al supermercado con hambre: compras más de lo que necesitas.'
 ];
 let tipActual=0;
-function pintarTip(){ $('#textoTip').textContent=TIPS[tipActual]; $('#chanchoTip').innerHTML=chancho(120,gordura()); }
+function pintarTip(){ $('#textoTip').textContent=TIPS[tipActual]; $('#chanchoTip').innerHTML=chancho(130,gordura()); }
 
 function pintarTodo(){
   $('#saludoAhorro').textContent=pesos(totalAhorro());
-  $('#chanchoSaludo').innerHTML=chancho(64,gordura());
   pintarLibreta();pintarResumen();pintarTip();
 }
 
 function ir(p){
   document.querySelectorAll('.pantalla').forEach(s=>s.classList.toggle('activa',s.id===p));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.ir===p||(p==='tips'&&b.dataset.ir==='inicio')));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.ir===p));
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>ir(b.dataset.ir)));
@@ -393,6 +393,7 @@ $('#guardarAlcancia').addEventListener('click',()=>{
 
 document.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{
   modoGrafico=b.dataset.modo;document.querySelectorAll('[data-modo]').forEach(x=>x.classList.toggle('on',x===b));pintarResumen();}));
+$('#cambiarUsado').addEventListener('click',()=>{periodo=(periodo+1)%PERIODOS.length;pintarLibreta();});
 $('#otroTip').addEventListener('click',()=>{tipActual=(tipActual+1)%TIPS.length;pintarTip();});
 $('#reiniciar').addEventListener('click',()=>{if(confirm('¿Volver a los datos de ejemplo? Se borra lo que anotaste.')){datos=ejemplo();guardar();pintarTodo();}});
 
