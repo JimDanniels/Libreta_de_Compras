@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libreta de Compras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --madera:#C8A27C; --madera-osc:#B48C66;
+  --papel:#FBF6EC; --renglon:#EADBC6; --margen:#D9896A;
+  --texto:#4A3A2E; --texto-suave:#7A6655;
+  --rosa:#F2B8A8; --rosa-osc:#E39A87;
+  --salvia:#9DB89A; --salvia-osc:#4F6F4C;
+  --sombra:0 6px 18px rgba(74,58,46,.18);
+  --radio:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--texto);font-size:18px;
+  background:var(--madera);
+  background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 3px,transparent 3px 22px),
+                   repeating-linear-gradient(88deg,rgba(74,58,46,.06) 0 2px,transparent 2px 37px);
+  display:flex;justify-content:center;
+}
+.app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+header{padding:20px 16px 8px;text-align:center}
+header .fecha{font-family:'Baloo 2',cursive;font-size:22px;color:var(--papel);text-shadow:0 1px 2px rgba(74,58,46,.35)}
+main{flex:1;padding:8px 16px 110px}
+.pantalla{display:none;animation:entra .25s ease}
+.pantalla.activa{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-family:'Baloo 2',cursive;font-size:26px;line-height:1.1;margin-bottom:12px;color:var(--papel);text-shadow:0 1px 2px rgba(74,58,46,.35)}
+
+/* Inicio */
+.saludo{background:var(--papel);border-radius:var(--radio);padding:18px;box-shadow:var(--sombra);display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.saludo p{font-size:18px;line-height:1.35}
+.saludo b{color:var(--salvia-osc)}
+.boton-grande{display:flex;align-items:center;gap:16px;width:100%;border:none;cursor:pointer;text-align:left;
+  background:var(--papel);color:var(--texto);border-radius:var(--radio);padding:22px 20px;margin-bottom:16px;box-shadow:var(--sombra);
+  font-family:'Baloo 2',cursive;font-size:24px;transition:transform .1s}
+.boton-grande:active{transform:scale(.98)}
+.boton-grande .icono{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;flex-shrink:0}
+.boton-grande small{display:block;font-family:'Nunito';font-size:15px;color:var(--texto-suave);font-weight:600}
+
+/* Libreta */
+.resumen-top{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:16px}
+.tarjeta{background:var(--papel);border-radius:var(--radio);padding:14px;box-shadow:var(--sombra)}
+.alcancia{background:var(--salvia);position:relative}
+.alcancia .etq,.usado .etq{font-size:15px;font-weight:700}
+.alcancia .monto{font-family:'Baloo 2';font-size:30px;line-height:1.1;color:#22361F}
+.alcancia .etq{color:#22361F}
+.btn-mas{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:none;background:var(--papel);
+  color:var(--salvia-osc);font-size:28px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.usado .monto{font-family:'Baloo 2';font-size:24px;line-height:1.1}
+.usado .etq{color:var(--texto-suave)}
+
+.hoja{background:var(--papel);border-radius:6px 18px 18px 6px;box-shadow:var(--sombra);position:relative;overflow:hidden;
+  background-image:linear-gradient(90deg,transparent 46px,var(--margen) 46px,var(--margen) 48px,transparent 48px),
+                   repeating-linear-gradient(180deg,transparent 0 51px,var(--renglon) 51px 52px);
+  padding:0 0 12px}
+.hoja::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:14px;
+  background:radial-gradient(circle at 7px 26px,var(--madera-osc) 5px,transparent 6px) 0 0/14px 52px repeat-y;opacity:.55}
+.fila-add{display:flex;gap:8px;align-items:center;padding:10px 12px 10px 58px;border-bottom:2px solid var(--margen);background:rgba(242,184,168,.25)}
+.fila-add input{font-family:'Nunito';font-size:17px;color:var(--texto);border:none;border-bottom:2px dashed var(--rosa-osc);background:transparent;padding:6px 2px;outline:none;min-width:0}
+.fila-add input:focus{border-bottom-color:var(--margen)}
+.fila-add #nombre{flex:1.4}
+.fila-add #monto{flex:1;max-width:110px}
+.btn-add{width:46px;height:46px;border-radius:50%;border:none;background:var(--margen);color:#fff;font-size:30px;font-weight:800;cursor:pointer;flex-shrink:0}
+.dia{padding:8px 14px 0 58px}
+.dia-titulo{display:flex;justify-content:space-between;align-items:baseline;font-family:'Baloo 2';font-size:19px;color:var(--margen);height:44px;align-items:center}
+.dia-titulo span:last-child{font-family:'Nunito';font-size:15px;font-weight:700;color:var(--texto-suave)}
+.item{display:flex;align-items:center;height:52px;gap:8px}
+.item .n{flex:1;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{font-weight:800;font-size:18px}
+.item .borrar{border:none;background:none;color:var(--texto-suave);font-size:22px;width:36px;height:36px;cursor:pointer;border-radius:50%}
+.item .borrar:hover{background:var(--renglon)}
+.vacio{padding:30px 16px 30px 58px;color:var(--texto-suave);font-size:17px;line-height:1.4}
+
+/* Resumen */
+.selector{display:flex;background:var(--papel);border-radius:999px;padding:4px;margin-bottom:14px;box-shadow:var(--sombra)}
+.selector button{flex:1;border:none;background:none;font-family:'Nunito';font-weight:800;font-size:17px;padding:10px;border-radius:999px;color:var(--texto-suave);cursor:pointer}
+.selector button.on{background:var(--margen);color:#fff}
+.grafico{display:flex;align-items:flex-end;gap:8px;height:200px;padding-top:24px;border-bottom:2px solid var(--renglon)}
+.barra{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.barra .b{width:100%;max-width:38px;background:var(--rosa);border-radius:10px 10px 4px 4px;min-height:4px;transition:height .4s}
+.barra .v{font-size:12px;font-weight:700;margin-bottom:4px;white-space:nowrap}
+.etiquetas{display:flex;gap:8px;margin-top:6px}
+.etiquetas span{flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--texto-suave)}
+.total-graf{margin-top:12px;font-size:17px}
+.chancho-box{text-align:center}
+.chancho-box p{font-size:18px;margin-top:6px}
+.chancho-box b{font-family:'Baloo 2';font-size:30px;color:var(--salvia-osc);display:block}
+.mt{margin-top:16px}
+.link{background:none;border:none;color:var(--papel);font-family:'Nunito';font-size:15px;text-decoration:underline;cursor:pointer;margin-top:18px;display:block;margin-inline:auto}
+
+/* Tips */
+.tip{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.globo{background:var(--papel);border-radius:22px;padding:22px;box-shadow:var(--sombra);font-size:21px;line-height:1.4;position:relative;font-weight:600}
+.globo::after{content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-top-color:var(--papel);border-bottom:0}
+.btn-sec{border:none;background:var(--margen);color:#fff;font-family:'Baloo 2';font-size:21px;padding:12px 28px;border-radius:999px;cursor:pointer;box-shadow:var(--sombra)}
+
+/* Navegación */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--papel);
+  display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(74,58,46,.15);border-radius:20px 20px 0 0;z-index:5}
+nav button{flex:1;border:none;background:none;font-family:'Nunito';font-weight:800;font-size:14px;color:var(--texto-suave);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;cursor:pointer;border-radius:14px}
+nav button .ic{font-size:26px}
+nav button.on{color:var(--margen);background:rgba(217,137,106,.12)}
+
+/* Aviso y modal */
+.aviso{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);width:calc(100% - 32px);max-width:398px;background:var(--papel);
+  border-radius:var(--radio);box-shadow:0 10px 30px rgba(74,58,46,.3);padding:12px 14px;display:flex;gap:10px;align-items:center;
+  opacity:0;pointer-events:none;transition:.3s;z-index:9;font-size:17px;font-weight:600;line-height:1.3}
+.aviso.ver{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.aviso button{border:none;background:var(--salvia);color:#22361F;font-family:'Nunito';font-weight:800;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.fondo-modal{position:fixed;inset:0;background:rgba(74,58,46,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.fondo-modal.ver{display:flex}
+.modal{background:var(--papel);border-radius:22px;padding:22px;width:100%;max-width:360px;text-align:center;box-shadow:var(--sombra)}
+.modal h3{font-family:'Baloo 2';font-size:24px;margin:6px 0}
+.modal p{color:var(--texto-suave);font-size:16px;margin-bottom:12px}
+.modal input{width:100%;font-family:'Baloo 2';font-size:30px;text-align:center;border:2px solid var(--renglon);border-radius:14px;padding:8px;color:var(--texto);background:#fff;outline:none}
+.modal input:focus{border-color:var(--salvia)}
+.modal .acciones{display:flex;gap:10px;margin-top:16px}
+.modal .acciones button{flex:1;border:none;border-radius:999px;padding:12px;font-family:'Nunito';font-weight:800;font-size:17px;cursor:pointer}
+.cancelar{background:var(--renglon);color:var(--texto)}
+.guardar{background:var(--salvia-osc);color:#fff}
+.demo-tag{text-align:center;font-size:13px;color:var(--papel);opacity:.9;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="fecha" id="fecha"></div>
+    <div class="demo-tag">Libreta de Compras · demo</div>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section class="pantalla activa" id="inicio">
+      <div class="saludo">
+        <div id="chanchoSaludo"></div>
+        <p>¡Hola! Anota lo que compras y guarda tu vuelto. Llevas <b id="saludoAhorro"></b> en tu alcancía.</p>
+      </div>
+      <button class="boton-grande" data-ir="libreta">
+        <span class="icono" style="background:var(--rosa)">🛒</span>
+        <span>Ir de compras<small>Anota lo que compraste</small></span>
+      </button>
+      <button class="boton-grande" data-ir="tips">
+        <span class="icono" style="background:var(--salvia)">💡</span>
+        <span>Tips de compras<small>Consejos del chanchito</small></span>
+      </button>
+      <button class="boton-grande" data-ir="resumen">
+        <span class="icono" style="background:#F3D9B1">📊</span>
+        <span>Mi resumen<small>Cuánto gasté y cuánto ahorré</small></span>
+      </button>
+    </section>
+
+    <!-- LIBRETA -->
+    <section class="pantalla" id="libreta">
+      <div class="resumen-top">
+        <div class="tarjeta alcancia">
+          <div class="etq">🐷 Mi alcancía</div>
+          <div class="monto" id="montoAhorro"></div>
+          <button class="btn-mas" id="abrirAlcancia" aria-label="Agregar a la alcancía">+</button>
+        </div>
+        <div class="tarjeta usado">
+          <div class="etq">Usado este mes</div>
+          <div class="monto" id="montoUsado"></div>
+        </div>
+      </div>
+      <div class="hoja">
+        <form class="fila-add" id="formCompra" autocomplete="off">
+          <input id="nombre" placeholder="Ej: Pan" maxlength="40" aria-label="Qué compraste">
+          <input id="monto" placeholder="$1.500" inputmode="numeric" aria-label="Cuánto costó">
+          <button class="btn-add" type="submit" aria-label="Añadir compra">+</button>
+        </form>
+        <div id="lista"></div>
+      </div>
+    </section>
+
+    <!-- RESUMEN -->
+    <section class="pantalla" id="resumen">
+      <h2>Mi resumen</h2>
+      <div class="selector">
+        <button class="on" data-modo="semana">Esta semana</button>
+        <button data-modo="mes">Este mes</button>
+      </div>
+      <div class="tarjeta">
+        <div class="grafico" id="grafico"></div>
+        <div class="etiquetas" id="etiquetas"></div>
+        <div class="total-graf" id="totalGraf"></div>
+      </div>
+      <div class="tarjeta mt chancho-box">
+        <div id="chanchoGrande"></div>
+        <p>Tu chanchito tiene<b id="ahorroResumen"></b>Mientras más guardas, más gordito se pone.</p>
+      </div>
+      <button class="link" id="reiniciar">Reiniciar datos de ejemplo</button>
+    </section>
+
+    <!-- TIPS -->
+    <section class="pantalla" id="tips">
+      <h2>Tips de compras</h2>
+      <div class="tip">
+        <div class="globo" id="textoTip"></div>
+        <div id="chanchoTip"></div>
+        <button class="btn-sec" id="otroTip">Otro consejo</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-ir="inicio" class="on"><span class="ic">🏠</span>Inicio</button>
+    <button data-ir="libreta"><span class="ic">📒</span>Libreta</button>
+    <button data-ir="resumen"><span class="ic">📊</span>Resumen</button>
+  </nav>
+</div>
+
+<div class="aviso" id="aviso">
+  <div id="chanchoAviso"></div>
+  <span id="avisoTexto"></span>
+  <button id="avisoBtn">Guardar</button>
+</div>
+
+<div class="fondo-modal" id="modal">
+  <div class="modal">
+    <div id="chanchoModal"></div>
+    <h3>Guardar en mi alcancía</h3>
+    <p>¿Cuánto de tu vuelto quieres guardar?</p>
+    <input id="montoAlcancia" inputmode="numeric" placeholder="$500">
+    <div class="acciones">
+      <button class="cancelar" id="cerrarModal">Cancelar</button>
+      <button class="guardar" id="guardarAlcancia">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLAVE = 'libreta-compras-v1';
+const $ = s => document.querySelector(s);
+const pesos = n => new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+function diaKey(f){const d=new Date(f);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function haceDias(n,h){const d=new Date();d.setDate(d.getDate()-n);d.setHours(h||12,0,0,0);return d.toISOString();}
+
+function ejemplo(){
+  return {
+    compras:[
+      {id:id(),fecha:haceDias(0,10),nombre:'Pan',monto:1500},
+      {id:id(),fecha:haceDias(0,9),nombre:'Leche',monto:1190},
+      {id:id(),fecha:haceDias(1,18),nombre:'Verduras feria',monto:4500},
+      {id:id(),fecha:haceDias(2,11),nombre:'Detergente',monto:3990},
+      {id:id(),fecha:haceDias(3,17),nombre:'Pan',monto:1600},
+      {id:id(),fecha:haceDias(5,12),nombre:'Pollo',monto:5200},
+      {id:id(),fecha:haceDias(9,12),nombre:'Gas',monto:18500}
+    ],
+    ahorros:[
+      {id:id(),fecha:haceDias(5,12),monto:800},
+      {id:id(),fecha:haceDias(2,11),monto:1010},
+      {id:id(),fecha:haceDias(0,10),monto:500}
+    ]
+  };
+}
+function cargar(){try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&d.compras)return d;}catch(e){}return ejemplo();}
+function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}}
+let datos = cargar();
+let modoGrafico = 'semana';
+
+/* Chanchito: tamaño crece según lo ahorrado */
+function chancho(tam, gordura){
+  const g = 1 + (gordura||0)*0.35;
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 120 110" aria-hidden="true">
+    <g transform="translate(60 60) scale(${g} 1) translate(-60 -60)">
+      <rect x="32" y="78" width="12" height="20" rx="6" fill="#E39A87"/>
+      <rect x="76" y="78" width="12" height="20" rx="6" fill="#E39A87"/>
+      <ellipse cx="60" cy="60" rx="42" ry="34" fill="#F2B8A8"/>
+    </g>
+    <path d="M30 34 L36 14 L48 30 Z" fill="#E39A87"/>
+    <path d="M90 34 L84 14 L72 30 Z" fill="#E39A87"/>
+    <rect x="50" y="28" width="20" height="5" rx="2.5" fill="#B9705C"/>
+    <circle cx="44" cy="52" r="4" fill="#4A3A2E"/><circle cx="76" cy="52" r="4" fill="#4A3A2E"/>
+    <circle cx="45.5" cy="50.5" r="1.3" fill="#fff"/><circle cx="77.5" cy="50.5" r="1.3" fill="#fff"/>
+    <ellipse cx="60" cy="66" rx="13" ry="9" fill="#E39A87"/>
+    <circle cx="55" cy="66" r="2.4" fill="#B9705C"/><circle cx="65" cy="66" r="2.4" fill="#B9705C"/>
+    <ellipse cx="36" cy="64" rx="5" ry="3" fill="#EE9F8C" opacity=".7"/><ellipse cx="84" cy="64" rx="5" ry="3" fill="#EE9F8C" opacity=".7"/>
+  </svg>`;
+}
+
+const totalAhorro = () => datos.ahorros.reduce((s,a)=>s+a.monto,0);
+function usadoMes(){const h=new Date();return datos.compras.filter(c=>{const d=new Date(c.fecha);return d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear();}).reduce((s,c)=>s+c.monto,0);}
+const gordura = () => Math.min(totalAhorro()/20000,1);
+
+function etiquetaDia(key){
+  const hoy=diaKey(new Date()), ay=new Date();ay.setDate(ay.getDate()-1);
+  if(key===hoy)return 'Hoy'; if(key===diaKey(ay))return 'Ayer';
+  const [y,m,d]=key.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'});
+}
+
+function pintarLibreta(){
+  $('#montoAhorro').textContent=pesos(totalAhorro());
+  $('#montoUsado').textContent=pesos(usadoMes());
+  const orden=[...datos.compras].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  if(!orden.length){$('#lista').innerHTML='<div class="vacio">Tu libreta está vacía. Escribe arriba lo que compraste y toca <b>+</b>.</div>';return;}
+  const grupos={};orden.forEach(c=>{(grupos[diaKey(c.fecha)]=grupos[diaKey(c.fecha)]||[]).push(c);});
+  $('#lista').innerHTML=Object.keys(grupos).map(k=>{
+    const tot=grupos[k].reduce((s,c)=>s+c.monto,0);
+    return `<div class="dia"><div class="dia-titulo"><span style="text-transform:capitalize">${etiquetaDia(k)}</span><span>Total ${pesos(tot)}</span></div>
+      ${grupos[k].map(c=>`<div class="item"><span class="n">${escapar(c.nombre)}</span><span class="m">${pesos(c.monto)}</span>
+      <button class="borrar" data-borrar="${c.id}" aria-label="Borrar ${escapar(c.nombre)}">×</button></div>`).join('')}</div>`;
+  }).join('');
+}
+function escapar(t){return t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+const leerMonto = v => parseInt(String(v).replace(/[^0-9]/g,''),10)||0;
+
+function pintarResumen(){
+  let cols=[];
+  const hoy=new Date();
+  if(modoGrafico==='semana'){
+    for(let i=6;i>=0;i--){const d=new Date();d.setDate(hoy.getDate()-i);const k=diaKey(d);
+      cols.push({et:i===0?'Hoy':d.toLocaleDateString('es-CL',{weekday:'short'}).replace('.',''),
+        v:datos.compras.filter(c=>diaKey(c.fecha)===k).reduce((s,c)=>s+c.monto,0)});}
+  }else{
+    const sem=Math.ceil(new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate()/7);
+    for(let s=1;s<=sem;s++){cols.push({et:'Sem '+s,v:datos.compras.filter(c=>{const d=new Date(c.fecha);
+      return d.getMonth()===hoy.getMonth()&&d.getFullYear()===hoy.getFullYear()&&Math.ceil(d.getDate()/7)===s;}).reduce((t,c)=>t+c.monto,0)});}
+  }
+  const max=Math.max(...cols.map(c=>c.v),1);
+  $('#grafico').innerHTML=cols.map(c=>`<div class="barra"><span class="v">${c.v?pesos(c.v):''}</span><div class="b" style="height:${c.v/max*80}%"></div></div>`).join('');
+  $('#etiquetas').innerHTML=cols.map(c=>`<span style="text-transform:capitalize">${c.et}</span>`).join('');
+  $('#totalGraf').innerHTML=`Gastaste <b>${pesos(cols.reduce((s,c)=>s+c.v,0))}</b> ${modoGrafico==='semana'?'en los últimos 7 días':'este mes'}.`;
+  $('#ahorroResumen').textContent=pesos(totalAhorro());
+  $('#chanchoGrande').innerHTML=chancho(150,gordura());
+}
+
+const TIPS=[
+  'Antes de comprar, cotiza en dos o tres lugares. La diferencia puede ser tu vuelto de la semana.',
+  'Pregúntate: ¿esto me va a servir o solo me dio ganas? Si es más gasto que provecho, mejor no.',
+  'Haz una lista antes de salir y trata de no salirte de ella.',
+  'Ese vuelto que queda en el monedero… ¡dámelo a mí! Así crece la alcancía.',
+  'Compra la fruta y verdura en la feria al final del día: suele estar más barata.',
+  'No vayas al supermercado con hambre: compras más de lo que necesitas.'
+];
+let tipActual=0;
+function pintarTip(){ $('#textoTip').textContent=TIPS[tipActual]; $('#chanchoTip').innerHTML=chancho(120,gordura()); }
+
+function pintarTodo(){
+  $('#saludoAhorro').textContent=pesos(totalAhorro());
+  $('#chanchoSaludo').innerHTML=chancho(64,gordura());
+  pintarLibreta();pintarResumen();pintarTip();
+}
+
+function ir(p){
+  document.querySelectorAll('.pantalla').forEach(s=>s.classList.toggle('activa',s.id===p));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.ir===p||(p==='tips'&&b.dataset.ir==='inicio')));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>ir(b.dataset.ir)));
+
+$('#formCompra').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nombre=$('#nombre').value.trim(), monto=leerMonto($('#monto').value);
+  if(!nombre){$('#nombre').focus();return;}
+  if(!monto){$('#monto').focus();return;}
+  datos.compras.push({id:id(),fecha:new Date().toISOString(),nombre,monto});
+  guardar();$('#nombre').value='';$('#monto').value='';pintarTodo();
+  mostrarAviso('¿Te dieron vuelto? Puedes guardarlo en la alcancía.');
+});
+$('#lista').addEventListener('click',e=>{
+  const b=e.target.closest('[data-borrar]');if(!b)return;
+  const c=datos.compras.find(x=>x.id===b.dataset.borrar);
+  if(c&&confirm(`¿Borrar "${c.nombre}" de la libreta?`)){datos.compras=datos.compras.filter(x=>x.id!==c.id);guardar();pintarTodo();}
+});
+
+let tAviso;
+function mostrarAviso(t){$('#avisoTexto').textContent=t;$('#chanchoAviso').innerHTML=chancho(44,gordura());
+  $('#aviso').classList.add('ver');clearTimeout(tAviso);tAviso=setTimeout(()=>$('#aviso').classList.remove('ver'),5000);}
+$('#avisoBtn').addEventListener('click',()=>{$('#aviso').classList.remove('ver');abrirModal();});
+
+function abrirModal(){$('#chanchoModal').innerHTML=chancho(80,gordura());$('#montoAlcancia').value='';$('#modal').classList.add('ver');setTimeout(()=>$('#montoAlcancia').focus(),50);}
+function cerrarModal(){$('#modal').classList.remove('ver');}
+$('#abrirAlcancia').addEventListener('click',abrirModal);
+$('#cerrarModal').addEventListener('click',cerrarModal);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrarModal();});
+$('#guardarAlcancia').addEventListener('click',()=>{
+  const m=leerMonto($('#montoAlcancia').value);if(!m){$('#montoAlcancia').focus();return;}
+  datos.ahorros.push({id:id(),fecha:new Date().toISOString(),monto:m});guardar();cerrarModal();pintarTodo();
+  mostrarAviso(`¡Guardaste ${pesos(m)}! Ya llevas ${pesos(totalAhorro())}.`);
+});
+
+document.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>{
+  modoGrafico=b.dataset.modo;document.querySelectorAll('[data-modo]').forEach(x=>x.classList.toggle('on',x===b));pintarResumen();}));
+$('#otroTip').addEventListener('click',()=>{tipActual=(tipActual+1)%TIPS.length;pintarTip();});
+$('#reiniciar').addEventListener('click',()=>{if(confirm('¿Volver a los datos de ejemplo? Se borra lo que anotaste.')){datos=ejemplo();guardar();pintarTodo();}});
+
+(()=>{const f=new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});$('#fecha').textContent=f.charAt(0).toUpperCase()+f.slice(1);})();
+pintarTodo();
+</script>
+</body>
+</html>
