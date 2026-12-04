@@ -86,6 +86,17 @@ h2{font-family:'Baloo 2',cursive;font-size:26px;line-height:1.1;margin-bottom:12
 .item .borrar:hover{background:var(--renglon)}
 .vacio{padding:30px 16px 30px 58px;color:var(--texto-suave);font-size:17px;line-height:1.4}
 
+.aviso-linea{height:104px;display:flex;align-items:center;gap:10px;padding:0 10px 0 2px;overflow:visible;animation:desdeIzq .45s cubic-bezier(.2,.8,.3,1)}
+.aviso-linea .caja{position:relative;flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--salvia);border-radius:16px;padding:8px 10px;box-shadow:0 4px 12px rgba(74,58,46,.15)}
+.aviso-linea .txt{flex:1;min-width:0;line-height:1.2}
+.aviso-linea .txt b{display:block;font-size:17px}
+.aviso-linea .txt small{display:block;font-size:14px;color:var(--texto-suave);font-weight:600}
+.aviso-linea button{border:none;background:var(--salvia-osc);color:#fff;font-family:'Nunito';font-weight:800;font-size:15px;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.aviso-linea .cerrar{position:absolute;top:-10px;right:-8px;width:26px;height:26px;padding:0;border-radius:50%;background:var(--papel);color:var(--texto-suave);font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.aviso-linea.sale{animation:haciaIzq .35s ease forwards}
+@keyframes desdeIzq{from{opacity:0;transform:translateX(-110%)}to{opacity:1;transform:none}}
+@keyframes haciaIzq{to{opacity:0;transform:translateX(-110%)}}
+
 /* Resumen */
 .selector{display:flex;background:var(--papel);border-radius:999px;padding:4px;margin-bottom:14px;box-shadow:var(--sombra)}
 .selector button{flex:1;border:none;background:none;font-family:'Nunito';font-weight:800;font-size:17px;padding:10px;border-radius:999px;color:var(--texto-suave);cursor:pointer}
@@ -310,7 +321,7 @@ function pintarLibreta(){
   $('#lista').innerHTML=Object.keys(grupos).map(k=>{
     const tot=grupos[k].reduce((s,c)=>s+c.monto,0);
     return `<div class="dia"><div class="dia-titulo"><span style="text-transform:capitalize">${etiquetaDia(k)}</span><span>Total ${pesos(tot)}</span></div>
-      ${grupos[k].map(c=>`<div class="item"><span class="n">${escapar(c.nombre)}</span><span class="m">${pesos(c.monto)}</span>
+      ${grupos[k].map(c=>`<div class="item" data-id="${c.id}"><span class="n">${escapar(c.nombre)}</span><span class="m">${pesos(c.monto)}</span>
       <button class="borrar" data-borrar="${c.id}" aria-label="Borrar ${escapar(c.nombre)}">×</button></div>`).join('')}</div>`;
   }).join('');
 }
@@ -365,9 +376,10 @@ $('#formCompra').addEventListener('submit',e=>{
   const nombre=$('#nombre').value.trim(), monto=leerMonto($('#monto').value);
   if(!nombre){$('#nombre').focus();return;}
   if(!monto){$('#monto').focus();return;}
-  datos.compras.push({id:id(),fecha:new Date().toISOString(),nombre,monto});
+  const nueva={id:id(),fecha:new Date().toISOString(),nombre,monto};
+  datos.compras.push(nueva);
   guardar();$('#nombre').value='';$('#monto').value='';pintarTodo();
-  mostrarAviso('¿Te dieron vuelto? Puedes guardarlo en la alcancía.');
+  avisoBajoCompra(nueva.id);
 });
 $('#lista').addEventListener('click',e=>{
   const b=e.target.closest('[data-borrar]');if(!b)return;
@@ -375,6 +387,18 @@ $('#lista').addEventListener('click',e=>{
   if(c&&confirm(`¿Borrar "${c.nombre}" de la libreta?`)){datos.compras=datos.compras.filter(x=>x.id!==c.id);guardar();pintarTodo();}
 });
 
+let tLinea;
+function avisoBajoCompra(cid){
+  const fila=document.querySelector(`.item[data-id="${cid}"]`);if(!fila)return;
+  const a=document.createElement('div');a.className='aviso-linea';
+  a.innerHTML=`<div class="caja">${chancho(40,gordura())}<span class="txt"><b>¿Te dieron vuelto?</b><small>Guárdalo en tu alcancía</small></span>
+    <button class="si">Guardar</button><button class="cerrar" aria-label="Cerrar">×</button></div>`;
+  fila.after(a);
+  const quitar=()=>{clearTimeout(tLinea);a.classList.add('sale');setTimeout(()=>a.remove(),350);};
+  a.querySelector('.si').onclick=()=>{quitar();abrirModal();};
+  a.querySelector('.cerrar').onclick=quitar;
+  clearTimeout(tLinea);tLinea=setTimeout(quitar,7000);
+}
 let tAviso;
 function mostrarAviso(t){$('#avisoTexto').textContent=t;$('#chanchoAviso').innerHTML=chancho(44,gordura());
   $('#aviso').classList.add('ver');clearTimeout(tAviso);tAviso=setTimeout(()=>$('#aviso').classList.remove('ver'),5000);}
