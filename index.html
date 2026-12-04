@@ -327,6 +327,15 @@ function pintarLibreta(){
 }
 function escapar(t){return t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 const leerMonto = v => parseInt(String(v).replace(/[^0-9]/g,''),10)||0;
+/* Pone el punto de miles mientras se escribe: 1500 -> $1.500 */
+function formatearAlEscribir(inp){
+  inp.addEventListener('input',()=>{
+    const digitos=inp.value.replace(/[^0-9]/g,'').replace(/^0+/,'').slice(0,9);
+    inp.value=digitos?'$'+Number(digitos).toLocaleString('es-CL'):'';
+  });
+}
+formatearAlEscribir(document.getElementById('monto'));
+formatearAlEscribir(document.getElementById('montoAlcancia'));
 
 function pintarResumen(){
   let cols=[];
